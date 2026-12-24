@@ -5,30 +5,52 @@
 </style></head><body>
 <header>ITALO <span>3D GARAGE</span></header>
 <section class="hero"><div class="eyebrow">THE DIGITAL SHOWROOM</div><h1>MERCEDES-AMG <span>GT</span></h1><p class="sub">Explore the machine. Drag to rotate and use two fingers or your scroll wheel to zoom.</p></section>
-<div class="wrap"><div class="viewer" id="viewer"><canvas id="carCanvas"></canvas><div class="status" id="status">Loading Mercedes-AMG GT model…</div><div class="hint">↔ DRAG TO ROTATE · PINCH TO ZOOM</div></div><div class="controls"><button id="reset">Reset view</button></div></div>
+<div class="wrap"><div class="viewer" id="viewer"><canvas id="carCanvas"></canvas><div class="status" id="status">Starting 3D viewer…</div><div class="hint">↔ DRAG TO ROTATE · PINCH TO ZOOM</div></div><div class="controls"><button id="reset">Reset view</button></div></div>
 <section class="section"><div class="eyebrow">THE COLLECTION</div><h2>YOUR NEXT OBSESSION</h2><p>Mercedes-AMG GT · BMW M Series · Lamborghini · Porsche</p></section><footer>ITALO 3D GARAGE · DESIGNED FOR THE DRIVE</footer>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js';
+import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js';
+
 const viewer=document.getElementById('viewer'),canvas=document.getElementById('carCanvas'),status=document.getElementById('status');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.01,1000);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-scene.add(new THREE.HemisphereLight(0xc5e4ff,0x172238,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(5,8,6);scene.add(key);const rim=new THREE.DirectionalLight(0x168cff,2.5);rim.position.set(-5,4,-5);scene.add(rim);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+scene.add(new THREE.HemisphereLight(0xc5e4ff,0x172238,2.1));
+const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(5,8,6);scene.add(key);
+const rim=new THREE.DirectionalLight(0x168cff,2.5);rim.position.set(-5,4,-5);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(100,64),new THREE.MeshStandardMaterial({color:0x081426,roughness:.86}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
 const pivot=new THREE.Group();scene.add(pivot);let model=null,rotation=-.45,zoom=1;
-new GLTFLoader().load('./mercedes-benz_amg-gt_2015-compressed.glb',gltf=>{
- model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
- if(!isFinite(max)||max<=0){status.textContent='The 3D model file appears invalid.';return;}
+const loader=new GLTFLoader();
+const draco=new DRACOLoader();draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
+loader.setDRACOLoader(draco);
+loader.setMeshoptDecoder(MeshoptDecoder);
+status.textContent='Loading Mercedes model and compression support…';
+loader.load('./mercedes-benz_amg-gt_2015-compressed.glb',gltf=>{
+ model=gltf.scene;
+ const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
+ if(!isFinite(max)||max<=0){status.textContent='The 3D model file appears empty or invalid.';return;}
  model.position.sub(center);model.scale.setScalar(4.8/max);
- model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});pivot.add(model);
- camera.position.set(5.4,3,7.2);camera.lookAt(0,0,0);status.textContent='Mercedes-AMG GT loaded · Drag to rotate';
-},xhr=>{if(xhr.total)status.textContent='Loading model… '+Math.round(xhr.loaded/xhr.total*100)+'%';},err=>{console.error(err);status.textContent='Model not loading. Check the filename and that the GLB is in the repository root.';});
-function resize(){const r=viewer.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewer);resize();
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ pivot.add(model);camera.position.set(5.4,3,7.2);camera.lookAt(0,0,0);
+ status.textContent='Mercedes-AMG GT loaded · Drag to rotate';
+},xhr=>{
+ if(xhr.total){status.textContent='Downloading model… '+Math.round(xhr.loaded/xhr.total*100)+'%';}
+ else {status.textContent='Downloading Mercedes model… '+(xhr.loaded/1048576).toFixed(1)+' MB';}
+},err=>{
+ console.error('GLB load failed:',err);
+ status.textContent='Model load failed. Refresh once; if it stays here, send us this message.';
+});
+function resize(){const r=viewer.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(viewer);resize();
 let points=new Map(),drag=false,lastX=0,pinchStart=0,pinchZoom=1;
-viewer.addEventListener('pointerdown',e=>{e.preventDefault();viewer.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1){drag=true;lastX=e.clientX}else if(points.size===2){const p=[...points.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchZoom=zoom}});
-viewer.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1&&drag){rotation+=(e.clientX-lastX)*.012;lastX=e.clientX}else if(points.size===2){const p=[...points.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);zoom=THREE.MathUtils.clamp(pinchZoom*d/Math.max(1,pinchStart),.65,1.8)}});
-function end(e){points.delete(e.pointerId);if(!points.size)drag=false;else if(points.size===1){lastX=[...points.values()][0].x;drag=true}}viewer.addEventListener('pointerup',end);viewer.addEventListener('pointercancel',end);viewer.addEventListener('lostpointercapture',end);
-viewer.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.65,1.8)},{passive:false});
-document.getElementById('reset').addEventListener('click',()=>{rotation=-.45;zoom=1});
-function animate(){requestAnimationFrame(animate);pivot.rotation.y+=(rotation-pivot.rotation.y)*.13;camera.position.set(5.4*zoom,3*zoom,7.2*zoom);camera.lookAt(0,0,0);renderer.render(scene,camera)}animate();
+viewer.addEventListener('pointerdown',e=>{e.preventDefault();viewer.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1){drag=true;lastX=e.clientX;}else if(points.size===2){const p=[...points.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchZoom=zoom;}});
+viewer.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1&&drag){rotation+=(e.clientX-lastX)*.012;lastX=e.clientX;}else if(points.size===2){const p=[...points.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);zoom=THREE.MathUtils.clamp(pinchZoom*d/Math.max(1,pinchStart),.65,1.8);}});
+function end(e){points.delete(e.pointerId);if(!points.size)drag=false;else if(points.size===1){lastX=[...points.values()][0].x;drag=true;}}
+viewer.addEventListener('pointerup',end);viewer.addEventListener('pointercancel',end);viewer.addEventListener('lostpointercapture',end);
+viewer.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.65,1.8);},{passive:false});
+document.getElementById('reset').addEventListener('click',()=>{rotation=-.45;zoom=1;});
+function animate(){requestAnimationFrame(animate);pivot.rotation.y+=(rotation-pivot.rotation.y)*.13;camera.position.set(5.4*zoom,3*zoom,7.2*zoom);camera.lookAt(0,0,0);renderer.render(scene,camera);}
+animate();
 </script></body></html>
