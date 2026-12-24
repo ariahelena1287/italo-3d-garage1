@@ -22,6 +22,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .hint{bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 .controls{text-align:center;margin:16px}
 button{background:#0b1a2d;border:1px solid #315577;color:#eaf5ff;border-radius:28px;padding:12px 20px;font-weight:bold}
+.paint-label{color:#70cfff;font-size:11px;letter-spacing:3px;font-weight:bold;margin:22px 0 12px}
+.paint-options{display:flex;justify-content:center;gap:14px;margin:0 0 20px}
+.paint-swatch{width:48px;height:48px;padding:5px;border-radius:50%;background:#0b1a2d;border:2px solid #315577;display:grid;place-items:center}
+.paint-swatch span{display:block;width:100%;height:100%;border-radius:50%;border:1px solid #ffffff55}
+.paint-swatch.active{border-color:#65ceff;box-shadow:0 0 0 3px #65ceff33}
 .section{text-align:center;padding:28px 6%}
 .section p{color:#9aaac0}
 footer{text-align:center;padding:25px;color:#71849c;border-top:1px solid #172b43;font-size:12px;letter-spacing:2px}
@@ -49,7 +54,16 @@ footer{text-align:center;padding:25px;color:#71849c;border-top:1px solid #172b43
     <div class="status" id="status">Starting 3D viewer…</div>
     <div class="hint">↔ DRAG TO ROTATE · PINCH TO ZOOM</div>
   </div>
-  <div class="controls"><button id="reset">Reset view</button></div>
+  <div class="controls">
+    <div class="paint-label">CHOOSE YOUR PAINT</div>
+    <div class="paint-options" role="group" aria-label="Car paint colours">
+      <button class="paint-swatch active" data-color="#071b45" aria-label="Midnight blue" title="Midnight blue"><span style="background:#071b45"></span></button>
+      <button class="paint-swatch" data-color="#080a0f" aria-label="Obsidian black" title="Obsidian black"><span style="background:#080a0f"></span></button>
+      <button class="paint-swatch" data-color="#aeb8c5" aria-label="Silver" title="Silver"><span style="background:#aeb8c5"></span></button>
+      <button class="paint-swatch" data-color="#a20e20" aria-label="Racing red" title="Racing red"><span style="background:#a20e20"></span></button>
+    </div>
+    <button id="reset">Reset view</button>
+  </div>
 </div>
 <section class="section">
   <div class="eyebrow">THE COLLECTION</div>
@@ -95,6 +109,7 @@ try {
   scene.add(pivot);
   let rotation = -0.45;
   let zoom = 1;
+  let paintTargets = [];
 
   function resize() {
     const rect = viewer.getBoundingClientRect();
@@ -125,6 +140,22 @@ try {
         if (object.isMesh) {
           object.castShadow = true;
           object.receiveShadow = true;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => {
+            const label = ((object.name || '') + ' ' + (material.name || '')).toLowerCase();
+            const excluded = /glass|window|windshield|tire|tyre|rubber|wheel|rim|lamp|light|brake|interior|seat|screen|chrome/.test(label);
+            if (!excluded && material && material.color && material.opacity >= 0.98) {
+              const paintMaterial = material.clone();
+              paintMaterial.color.set('#071b45');
+              paintTargets.push(paintMaterial);
+              if (Array.isArray(object.material)) {
+                const index = materials.indexOf(material);
+                object.material[index] = paintMaterial;
+              } else {
+                object.material = paintMaterial;
+              }
+            }
+          });
         }
       });
       pivot.add(model);
@@ -199,6 +230,15 @@ try {
     event.preventDefault();
     zoom = THREE.MathUtils.clamp(zoom * Math.exp(-event.deltaY * 0.001), 0.65, 1.8);
   }, { passive: false });
+
+  document.querySelectorAll('.paint-swatch').forEach((button) => {
+    button.addEventListener('click', () => {
+      const color = button.dataset.color;
+      paintTargets.forEach((material) => material.color.set(color));
+      document.querySelectorAll('.paint-swatch').forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+    });
+  });
 
   document.getElementById('reset').addEventListener('click', () => {
     rotation = -0.45;
