@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050914" />
+  <meta name="description" content="ITALO 3D GARAGE — explore a stylized interactive 3D car showroom." />
+  <title>ITALO 3D GARAGE | Interactive Car Showroom</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: #0b1424;
+      --blue: #168cff;
+      --blue2: #63b5ff;
+      --muted: #9aabc2;
+      --line: rgba(92, 157, 225, .22);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: #f5f8ff;
+      background: var(--bg);
+      font-family: Inter, Arial, Helvetica, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; padding: 18px clamp(18px, 6vw, 82px);
+      background: rgba(5, 9, 20, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .brand { font-weight: 900; letter-spacing: 2px; font-size: 19px; }
+    .brand span { color: var(--blue); }
+    nav { display: flex; gap: 22px; color: #d5e2f2; font-size: 12px; letter-spacing: 1px; }
+    nav a:hover { color: var(--blue2); }
+    .hero { padding: 76px clamp(18px, 8vw, 110px) 38px; }
+    .eyebrow { color: var(--blue2); font-size: 11px; letter-spacing: 4px; font-weight: 700; }
+    h1 { margin: 18px 0; font-size: clamp(43px, 8vw, 88px); line-height: .98; letter-spacing: -3px; }
+    h1 span { color: var(--blue); }
+    .hero p { max-width: 560px; color: var(--muted); line-height: 1.8; font-size: 15px; }
+    .primary {
+      display: inline-block; margin-top: 18px; padding: 14px 22px;
+      border: 0; border-radius: 5px; color: white; background: var(--blue);
+      font-weight: 800; letter-spacing: 1px; cursor: pointer;
+    }
+    .primary:hover { background: #0870d6; }
+    .showroom {
+      margin: 24px clamp(14px, 5vw, 70px);
+      overflow: hidden; border: 1px solid var(--line); border-radius: 16px;
+      background: radial-gradient(ellipse at 50% 42%, #16345a 0%, #0a172a 43%, #070d19 78%);
+      box-shadow: 0 24px 80px rgba(0,0,0,.25);
+    }
+    .viewer-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 20px 22px; border-bottom: 1px solid var(--line);
+      font-size: 12px; letter-spacing: 1.5px; font-weight: 800;
+    }
+    .live { color: #7fc1ff; }
+    #car-view {
+      display: block; width: 100%; height: min(62vw, 470px); min-height: 300px;
+      touch-action: none; outline: none;
+    }
+    .viewer-controls {
+      padding: 18px 20px 22px; text-align: center;
+      background: rgba(3, 8, 17, .55); border-top: 1px solid var(--line);
+    }
+    .viewer-controls strong { font-size: 11px; letter-spacing: 2px; }
+    .swatches { display: flex; justify-content: center; gap: 13px; margin: 14px 0; }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(255,255,255,.8); outline: 2px solid transparent;
+    }
+    .swatch[aria-pressed="true"] { outline-color: var(--blue2); }
+    .hint { color: var(--muted); font-size: 12px; }
+    .section { padding: 55px clamp(18px, 7vw, 95px); }
+    .section h2 { margin: 0 0 22px; font-size: clamp(25px, 4vw, 36px); }
+    .section h2 span { color: var(--blue); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .car-card {
+      padding: 23px; border: 1px solid var(--line); border-radius: 10px;
+      background: linear-gradient(145deg, #101d31, #09111f);
+    }
+    .car-card .number { color: var(--blue2); font-size: 11px; letter-spacing: 2px; }
+    .car-card h3 { margin: 12px 0 8px; }
+    .car-card p { min-height: 40px; margin: 0; color: var(--muted); line-height: 1.6; font-size: 13px; }
+    .car-card button {
+      margin-top: 17px; padding: 10px 15px; color: white; background: transparent;
+      border: 1px solid var(--blue); border-radius: 4px; cursor: pointer;
+    }
+    .car-card button:hover { background: var(--blue); }
+    .about-copy { max-width: 700px; color: var(--muted); line-height: 1.8; }
+    footer { padding: 28px 18px; text-align: center; color: #778ba5; border-top: 1px solid var(--line); font-size: 12px; }
+    @media (max-width: 700px) {
+      .topbar { padding: 16px; }
+      .brand { font-size: 15px; }
+      nav { gap: 12px; font-size: 10px; }
+      .hero { padding-top: 55px; }
+      .grid { grid-template-columns: 1fr; }
+      #car-view { height: 340px; min-height: 280px; }
+      .viewer-head { font-size: 10px; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home">ITALO <span>3D GARAGE</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#home">HOME</a>
+      <a href="#showroom">SHOWROOM</a>
+      <a href="#collection">COLLECTION</a>
+      <a href="#about">ABOUT</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="eyebrow">THE ART OF AUTOMOTIVE DESIGN</div>
+      <h1>EXPLORE<br /><span>BEYOND LIMITS.</span></h1>
+      <p>Welcome to ITALO 3D GARAGE. Explore a stylized interactive sports car, rotate it from every angle, zoom in, and choose a paint finish.</p>
+      <a class="primary" href="#showroom">ENTER SHOWROOM&nbsp; ↘</a>
+    </section>
+
+    <section class="showroom" id="showroom" aria-label="Interactive 3D car viewer">
+      <div class="viewer-head">
+        <span>INTERACTIVE 3D CONFIGURATOR</span>
+        <span class="live">● LIVE 3D VIEW</span>
+      </div>
+      <canvas id="car-view" aria-label="3D sports car. Drag to rotate and scroll or pinch to zoom."></canvas>
+      <div class="viewer-controls">
+        <strong>CHOOSE YOUR PAINT</strong>
+        <div class="swatches">
+          <button class="swatch" style="background:#080b12" data-color="#080b12" aria-label="Black paint" aria-pressed="true"></button>
+          <button class="swatch" style="background:#087eff" data-color="#087eff" aria-label="Electric blue paint" aria-pressed="false"></button>
+          <button class="swatch" style="background:#c4cbd5" data-color="#c4cbd5" aria-label="Silver paint" aria-pressed="false"></button>
+          <button class="swatch" style="background:#c6283d" data-color="#c6283d" aria-label="Red paint" aria-pressed="false"></button>
+        </div>
+        <div class="hint">Drag to rotate · Pinch or scroll to zoom</div>
+      </div>
+    </section>
+
+    <section class="section" id="collection">
+      <h2>THE <span>COLLECTION.</span></h2>
+      <div class="grid">
+        <article class="car-card">
+          <div class="number">01 / PERFORMANCE</div>
+          <h3>Mercedes-AMG</h3>
+          <p>German performance with a luxury attitude.</p>
+          <button type="button" data-paint="#080b12">Preview black finish</button>
+        </article>
+        <article class="car-card">
+          <div class="number">02 / PRECISION</div>
+          <h3>BMW M Series</h3>
+          <p>Precision-inspired design and confident power.</p>
+          <button type="button" data-paint="#087eff">Preview blue finish</button>
+        </article>
+        <article class="car-card">
+          <div class="number">03 / ICON</div>
+          <h3>Porsche 911</h3>
+          <p>A timeless sports-car silhouette and spirit.</p>
+          <button type="button" data-paint="#c4cbd5">Preview silver finish</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <h2>ABOUT <span>ITALO.</span></h2>
+      <p class="about-copy">ITALO 3D GARAGE is a digital destination for automotive enthusiasts. This first showroom prototype features a browser-based 3D concept car. More detailed vehicle models and showroom experiences can be added as the project grows.</p>
+    </section>
+  </main>
+
+  <footer>© 2026 ITALO 3D GARAGE. BUILT FOR CAR ENTHUSIASTS.</footer>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+    const canvas = document.querySelector('#car-view');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(5.4, 3.1, 7.2);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    scene.add(new THREE.HemisphereLight(0xddeeff, 0x17243b, 2.1));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.1);
+    keyLight.position.set(4, 8, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0x168cff, 28, 15);
+    rimLight.position.set(-4, 3, -3);
+    scene.add(rimLight);
+
+    const car = new THREE.Group();
+    scene.add(car);
+
+    const bodyMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x080b12, metalness: 0.72, roughness: 0.23, clearcoat: 0.9, clearcoatRoughness: 0.16
+    });
+    const glassMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x13263e, metalness: 0.25, roughness: 0.12, transparent: true, opacity: 0.92
+    });
+    const tireMaterial = new THREE.MeshStandardMaterial({ color: 0x08090c, roughness: 0.88 });
+    const rimMaterial = new THREE.MeshStandardMaterial({ color: 0x9ba9bb, metalness: 0.92, roughness: 0.2 });
+    const headlightMaterial = new THREE.MeshStandardMaterial({ color: 0xc8efff, emissive: 0x168cff, emissiveIntensity: 1.7 });
+    const tailMaterial = new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0x990000, emissiveIntensity: 1.3 });
+
+    function addBox(parent, w, h, d, material, x, y, z, bevel = false) {
+      const geometry = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Low, wide concept sports-car body.
+    addBox(car, 3.65, 0.48, 1.72, bodyMaterial, 0, 0.72, 0);
+    addBox(car, 2.05, 0.43, 1.55, bodyMaterial, -0.12, 1.08, 0);
+    addBox(car, 1.66, 0.48, 1.35, glassMaterial, -0.16, 1.40, 0);
+    addBox(car, 0.22, 0.12, 1.45, bodyMaterial, 1.73, 0.78, 0);
+    addBox(car, 0.18, 0.12, 1.45, bodyMaterial, -1.78, 0.78, 0);
+
+    // Wheels and metallic hubs.
+    for (const x of [-1.18, 1.18]) {
+      for (const z of [-0.88, 0.88]) {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.24, 32), tireMaterial);
+        tire.rotation.x = Math.PI / 2;
+        tire.position.set(x, 0.46, z);
+        car.add(tire);
+
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.255, 24), rimMaterial);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(x, 0.46, z);
+        car.add(rim);
+
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.265, 16), tireMaterial);
+        hub.rotation.x = Math.PI / 2;
+        hub.position.set(x, 0.46, z);
+        car.add(hub);
+      }
+    }
+
+    // Front and rear lights.
+    addBox(car, 0.08, 0.11, 0.52, headlightMaterial, 1.84, 0.84, -0.48);
+    addBox(car, 0.08, 0.11, 0.52, headlightMaterial, 1.84, 0.84, 0.48);
+    addBox(car, 0.08, 0.10, 0.55, tailMaterial, -1.84, 0.84, -0.48);
+    addBox(car, 0.08, 0.10, 0.55, tailMaterial, -1.84, 0.84, 0.48);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(5.3, 64),
+      new THREE.MeshBasicMaterial({ color: 0x102744, transparent: true, opacity: 0.38 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0.015;
+    scene.add(floor);
+
+    function resizeRenderer() {
+      const width = Math.max(canvas.clientWidth, 1);
+      const height = Math.max(canvas.clientHeight, 1);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resizeRenderer).observe(canvas);
+    resizeRenderer();
+
+    // Pointer drag rotates the model; wheel and pinch adjust camera distance.
+    let dragging = false;
+    let previousX = 0;
+    let previousY = 0;
+    let pinchStart = null;
+
+    canvas.addEventListener('pointerdown', (event) => {
+      dragging = true;
+      previousX = event.clientX;
+      previousY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const dx = event.clientX - previousX;
+      const dy = event.clientY - previousY;
+      car.rotation.y += dx * 0.012;
+      car.rotation.x = THREE.MathUtils.clamp(car.rotation.x + dy * 0.004, -0.18, 0.18);
+      previousX = event.clientX;
+      previousY = event.clientY;
+    });
+    function stopDrag() { dragging = false; }
+    canvas.addEventListener('pointerup', stopDrag);
+    canvas.addEventListener('pointercancel', stopDrag);
+    canvas.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      camera.position.multiplyScalar(event.deltaY > 0 ? 1.08 : 0.92);
+      camera.position.clampLength(4.5, 12);
+    }, { passive: false });
+
+    const activePointers = new Map();
+    canvas.addEventListener('pointerdown', (event) => activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY }));
+    canvas.addEventListener('pointermove', (event) => {
+      if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchStart !== null) {
+          const factor = pinchStart / distance;
+          camera.position.multiplyScalar(factor);
+          camera.position.clampLength(4.5, 12);
+        }
+        pinchStart = distance;
+      }
+    });
+    function clearPointer(event) {
+      activePointers.delete(event.pointerId);
+      pinchStart = null;
+    }
+    canvas.addEventListener('pointerup', clearPointer);
+    canvas.addEventListener('pointercancel', clearPointer);
+
+    document.querySelectorAll('.swatch').forEach((button) => {
+      button.addEventListener('click', () => {
+        bodyMaterial.color.set(button.dataset.color);
+        document.querySelectorAll('.swatch').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      });
+    });
+    document.querySelectorAll('[data-paint]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const color = button.dataset.paint;
+        bodyMaterial.color.set(color);
+        document.querySelectorAll('.swatch').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.color === color)));
+        document.querySelector('#showroom').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
