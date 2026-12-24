@@ -1,116 +1,34 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050914">
-<title>ITALO 3D GARAGE</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050914"><title>ITALO 3D GARAGE</title>
 <style>
-:root{--blue:#168cff;--cyan:#53c8ff;--bg:#050914;--panel:#0b1424;--muted:#9aaac0}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0%,#10294a 0,#050914 48%);color:#f4f8ff;font-family:Arial,Helvetica,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 6%;border-bottom:1px solid #1c3552}
-.logo{font-weight:900;letter-spacing:3px;font-size:20px}.logo span{color:var(--cyan)}
-nav{color:#b8c9dd;font-size:12px;letter-spacing:1.5px}
-.hero{padding:46px 6% 18px;text-align:center}
-.eyebrow{color:var(--cyan);letter-spacing:4px;font-size:11px;font-weight:bold}
-h1{font-size:clamp(34px,7vw,66px);margin:12px 0 8px;letter-spacing:2px}
-.sub{color:var(--muted);margin:0 auto;max-width:560px;line-height:1.6}
-.viewer-wrap{width:min(1100px,92%);margin:22px auto 0}
-.viewer{height:clamp(300px,54vw,540px);position:relative;border:1px solid #1b3b5c;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 72%,#17395a 0,#0a1729 42%,#050914 76%);box-shadow:0 25px 80px #0009;touch-action:none;cursor:grab;user-select:none}
-.viewer:active{cursor:grabbing}
-#carCanvas{display:block;width:100%;height:100%;touch-action:none}
-.hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#07101dcc;border:1px solid #315577;border-radius:30px;padding:10px 16px;color:#d8eaff;font-size:12px;white-space:nowrap;pointer-events:none}
-.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 36px}
-button{border:1px solid #315577;background:#0b1a2d;color:#eaf5ff;padding:11px 17px;border-radius:30px;font-weight:bold;cursor:pointer}
-button:hover,button.active{background:#126ac0;border-color:#53c8ff}
-.section{padding:36px 6%;text-align:center}.section h2{font-size:26px}
-.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:900px;margin:20px auto}
-.car-card{background:#0b1424;border:1px solid #1b3552;border-radius:16px;padding:20px}
-.car-card strong{display:block;margin-bottom:6px}.car-card small{color:var(--muted)}
-footer{text-align:center;padding:28px;color:#71849c;border-top:1px solid #172b43;font-size:12px;letter-spacing:2px}
-</style>
-</head>
-<body>
-<header><div class="logo">ITALO <span>3D GARAGE</span></div><nav>EXPERIENCE THE DRIVE</nav></header>
-<section class="hero">
-<div class="eyebrow">THE DIGITAL SHOWROOM</div>
-<h1>BUILT TO BE <span style="color:#53c8ff">DRIVEN.</span></h1>
-<p class="sub">Explore the machine. Drag to rotate, use your fingers to zoom, and choose a finish.</p>
-</section>
-<div class="viewer-wrap">
-<div class="viewer" id="viewer">
-<canvas id="carCanvas"></canvas>
-<div class="hint">↔ DRAG TO ROTATE · PINCH OR SCROLL TO ZOOM</div>
-</div>
-<div class="controls">
-<button class="active" data-color="#168cff">Electric Blue</button>
-<button data-color="#e9eef5">Pearl White</button>
-<button data-color="#d51d35">Racing Red</button>
-<button data-color="#111722">Midnight Black</button>
-<button id="reset">Reset View</button>
-</div>
-</div>
-<section class="section">
-<div class="eyebrow">THE COLLECTION</div><h2>YOUR NEXT OBSESSION</h2>
-<div class="cars">
-<div class="car-card"><strong>Mercedes-AMG</strong><small>Performance spirit</small></div>
-<div class="car-card"><strong>BMW M Series</strong><small>Precision engineering</small></div>
-<div class="car-card"><strong>Lamborghini</strong><small>Pure adrenaline</small></div>
-<div class="car-card"><strong>Porsche</strong><small>Timeless performance</small></div>
-</div>
-</section>
-<footer>ITALO 3D GARAGE · DESIGNED FOR THE DRIVE</footer>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0%,#10294a,#050914 55%);color:#f4f8ff;font-family:Arial,sans-serif}header{padding:20px 6%;border-bottom:1px solid #1c3552;font-weight:900;letter-spacing:3px}header span,h1 span{color:#53c8ff}.hero{text-align:center;padding:38px 6% 12px}.eyebrow{color:#53c8ff;letter-spacing:4px;font-size:11px;font-weight:bold}h1{font-size:clamp(32px,7vw,62px);margin:12px 0}.sub{color:#9aaac0;line-height:1.6}.wrap{width:92%;max-width:1100px;margin:20px auto}.viewer{height:clamp(300px,55vw,540px);position:relative;border:1px solid #1b3b5c;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 72%,#17395a,#0a1729 45%,#050914 80%);touch-action:none;cursor:grab}canvas{width:100%;height:100%;display:block;touch-action:none}.status,.hint{position:absolute;background:#07101ddd;border:1px solid #315577;border-radius:14px;padding:9px 12px;color:#d8eaff;font-size:12px}.status{top:14px;left:14px;max-width:calc(100% - 28px)}.hint{bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}.controls{text-align:center;margin:16px}button{background:#0b1a2d;border:1px solid #315577;color:#eaf5ff;border-radius:28px;padding:12px 20px;font-weight:bold}.section{text-align:center;padding:28px 6%}.section p{color:#9aaac0}footer{text-align:center;padding:25px;color:#71849c;border-top:1px solid #172b43;font-size:12px;letter-spacing:2px}
+</style></head><body>
+<header>ITALO <span>3D GARAGE</span></header>
+<section class="hero"><div class="eyebrow">THE DIGITAL SHOWROOM</div><h1>MERCEDES-AMG <span>GT</span></h1><p class="sub">Explore the machine. Drag to rotate and use two fingers or your scroll wheel to zoom.</p></section>
+<div class="wrap"><div class="viewer" id="viewer"><canvas id="carCanvas"></canvas><div class="status" id="status">Loading Mercedes-AMG GT model…</div><div class="hint">↔ DRAG TO ROTATE · PINCH TO ZOOM</div></div><div class="controls"><button id="reset">Reset view</button></div></div>
+<section class="section"><div class="eyebrow">THE COLLECTION</div><h2>YOUR NEXT OBSESSION</h2><p>Mercedes-AMG GT · BMW M Series · Lamborghini · Porsche</p></section><footer>ITALO 3D GARAGE · DESIGNED FOR THE DRIVE</footer>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-const canvas=document.getElementById('carCanvas');
-const viewer=document.getElementById('viewer');
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(38,1,.1,100);
-camera.position.set(5,3.1,7.2);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xb9dcff,0x142033,2.1));
-const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(4,7,5);scene.add(key);
-const rim=new THREE.DirectionalLight(0x168cff,2.4);rim.position.set(-5,3,-4);scene.add(rim);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(8,64),new THREE.MeshStandardMaterial({color:0x081426,roughness:.82}));
-floor.rotation.x=-Math.PI/2;floor.position.y=-.73;scene.add(floor);
-const car=new THREE.Group();scene.add(car);
-let paint=new THREE.MeshStandardMaterial({color:0x168cff,metalness:.72,roughness:.24});
-const dark=new THREE.MeshStandardMaterial({color:0x101722,metalness:.35,roughness:.35});
-const glass=new THREE.MeshStandardMaterial({color:0x071321,metalness:.45,roughness:.13});
-const rubber=new THREE.MeshStandardMaterial({color:0x05070b,roughness:.9});
-const metal=new THREE.MeshStandardMaterial({color:0x9eafc2,metalness:.9,roughness:.22});
-function box(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function wheel(x,z){const g=new THREE.Group();g.position.set(x,-.36,z);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.22,32),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;g.add(tire);const rimMesh=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.235,24),metal);rimMesh.rotation.z=Math.PI/2;g.add(rimMesh);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.245,20),dark);hub.rotation.z=Math.PI/2;g.add(hub);car.add(g)}
-// Stylized low-poly sports coupe body
-box(car,2.05,.48,4.15,paint,0,-.12,0);
-const hood=box(car,1.95,.22,1.25,paint,0,.18,1.35);hood.rotation.x=-.035;
-const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.72,1.85),paint);cabin.position.set(0,.55,-.25);cabin.castShadow=true;car.add(cabin);
-const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.48,.48,.045),glass);windshield.position.set(0,.61,.68);windshield.rotation.x=-.48;car.add(windshield);
-const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.42,.43,.04),glass);rearGlass.position.set(0,.62,-1.15);rearGlass.rotation.x=.48;car.add(rearGlass);
-box(car,1.9,.13,.62,dark,0,-.32,2.12);
-box(car,1.9,.13,.62,dark,0,-.32,-2.12);
-for(const x of [-.83,.83])for(const z of [-1.35,1.35])wheel(x,z);
-for(const x of [-.72,.72]){box(car,.12,.09,.18,metal,x,.02,2.08);box(car,.12,.09,.18,new THREE.MeshStandardMaterial({color:0xff243e}),x,.02,-2.08)}
-const spoiler=box(car,1.65,.08,.3,dark,0,.58,-1.9);box(car,.12,.35,.12,dark,-.55,.42,-1.9);box(car,.12,.35,.12,dark,.55,.42,-1.9);
-car.rotation.y=-.35;
-let targetRotation=car.rotation.y,dragging=false,lastX=0,lastY=0,zoom=1;
-let pointers=new Map(),pinchStart=0,pinchZoom=1;
-function resize(){const r=viewer.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
-new ResizeObserver(resize).observe(viewer);resize();
-viewer.addEventListener('pointerdown',e=>{e.preventDefault();viewer.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){dragging=true;lastX=e.clientX;lastY=e.clientY}else if(pointers.size===2){const p=[...pointers.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchZoom=zoom}});
-viewer.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();const old=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&dragging){targetRotation+=(e.clientX-lastX)*.012;lastX=e.clientX;lastY=e.clientY}else if(pointers.size===2){const p=[...pointers.values()];const dist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);zoom=THREE.MathUtils.clamp(pinchZoom*pinchStart/Math.max(1,dist),.72,1.65)}});
-function endPointer(e){pointers.delete(e.pointerId);if(pointers.size===0)dragging=false;if(pointers.size===1){const p=[...pointers.values()][0];lastX=p.x;lastY=p.y;dragging=true}}
-viewer.addEventListener('pointerup',endPointer);viewer.addEventListener('pointercancel',endPointer);viewer.addEventListener('lostpointercapture',endPointer);
-viewer.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.001,.72,1.65)},{passive:false});
-document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{paint.color.set(b.dataset.color);document.querySelectorAll('[data-color]').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
-document.getElementById('reset').addEventListener('click',()=>{targetRotation=-.35;zoom=1});
-function animate(){requestAnimationFrame(animate);car.rotation.y+=(targetRotation-car.rotation.y)*.14;camera.position.set(5*zoom,3.1*zoom,7.2*zoom);camera.lookAt(0,0,0);renderer.render(scene,camera)}
-animate();
-</script>
-</body>
-</html>
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+const viewer=document.getElementById('viewer'),canvas=document.getElementById('carCanvas'),status=document.getElementById('status');
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.01,1000);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+scene.add(new THREE.HemisphereLight(0xc5e4ff,0x172238,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(5,8,6);scene.add(key);const rim=new THREE.DirectionalLight(0x168cff,2.5);rim.position.set(-5,4,-5);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(100,64),new THREE.MeshStandardMaterial({color:0x081426,roughness:.86}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
+const pivot=new THREE.Group();scene.add(pivot);let model=null,rotation=-.45,zoom=1;
+new GLTFLoader().load('./mercedes-amg-gt.glb',gltf=>{
+ model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
+ if(!isFinite(max)||max<=0){status.textContent='The 3D model file appears invalid.';return;}
+ model.position.sub(center);model.scale.setScalar(4.8/max);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});pivot.add(model);
+ camera.position.set(5.4,3,7.2);camera.lookAt(0,0,0);status.textContent='Mercedes-AMG GT loaded · Drag to rotate';
+},xhr=>{if(xhr.total)status.textContent='Loading model… '+Math.round(xhr.loaded/xhr.total*100)+'%';},err=>{console.error(err);status.textContent='Model not loading. Check the filename and that the GLB is in the repository root.';});
+function resize(){const r=viewer.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewer);resize();
+let points=new Map(),drag=false,lastX=0,pinchStart=0,pinchZoom=1;
+viewer.addEventListener('pointerdown',e=>{e.preventDefault();viewer.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1){drag=true;lastX=e.clientX}else if(points.size===2){const p=[...points.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchZoom=zoom}});
+viewer.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===1&&drag){rotation+=(e.clientX-lastX)*.012;lastX=e.clientX}else if(points.size===2){const p=[...points.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);zoom=THREE.MathUtils.clamp(pinchZoom*d/Math.max(1,pinchStart),.65,1.8)}});
+function end(e){points.delete(e.pointerId);if(!points.size)drag=false;else if(points.size===1){lastX=[...points.values()][0].x;drag=true}}viewer.addEventListener('pointerup',end);viewer.addEventListener('pointercancel',end);viewer.addEventListener('lostpointercapture',end);
+viewer.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.65,1.8)},{passive:false});
+document.getElementById('reset').addEventListener('click',()=>{rotation=-.45;zoom=1});
+function animate(){requestAnimationFrame(animate);pivot.rotation.y+=(rotation-pivot.rotation.y)*.13;camera.position.set(5.4*zoom,3*zoom,7.2*zoom);camera.lookAt(0,0,0);renderer.render(scene,camera)}animate();
+</script></body></html>
