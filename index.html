@@ -16,7 +16,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});rende
 scene.add(new THREE.HemisphereLight(0xc5e4ff,0x172238,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(5,8,6);scene.add(key);const rim=new THREE.DirectionalLight(0x168cff,2.5);rim.position.set(-5,4,-5);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(100,64),new THREE.MeshStandardMaterial({color:0x081426,roughness:.86}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
 const pivot=new THREE.Group();scene.add(pivot);let model=null,rotation=-.45,zoom=1;
-new GLTFLoader().load('./mercedes-benz-amg-gt-2015-compressed.glb',gltf=>{
+new GLTFLoader().load('./mercedes-benz_amg-gt_2015-compressed.glb',gltf=>{
  model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
  if(!isFinite(max)||max<=0){status.textContent='The 3D model file appears invalid.';return;}
  model.position.sub(center);model.scale.setScalar(4.8/max);
